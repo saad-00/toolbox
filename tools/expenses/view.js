@@ -5,7 +5,7 @@
 // ctx.save(state), then a re-render. Deletes offer «تراجع».
 import { formatAmount, parseAmount } from '../../core/money.js';
 import { monthName } from '../../core/i18n.js';
-import { addCategory, deleteCategory, addTx, deleteTx, liveCats, getCategory, catLabel, restoreRecord, suggestSplit, setCategoryColor, CAT_COLORS } from '../../core/model.js';
+import { addCategory, deleteCategory, addTx, deleteTx, liveCats, catsByUse, getCategory, catLabel, restoreRecord, suggestSplit, setCategoryColor, CAT_COLORS } from '../../core/model.js';
 import {
   addMonth, todayLocal, ensureMonth, setIncome, setBudget, periodOf, periodBounds, periodProgress,
   monthStartOf, setMonthStart, txMonth, daysBetween, startOk,
@@ -74,6 +74,7 @@ export function mountExpenses(el, ctx) {
   // PC (wider than a phone): no tabs, one board. Must match the 821px breakpoint in core/theme.css.
   const wide = matchMedia('(min-width: 821px)');
   let pick = null; // last chosen category in the log sheet
+  let logMore = false; // the log sheet shows every category, not only the most used
   let fxPick = null; // category in the fixed-expense sheet
   let prov = 'tabby';
   let txFilter = 'all'; // 'all' | category id | 'ins'
@@ -244,8 +245,9 @@ export function mountExpenses(el, ctx) {
 <div class="amt"><input id="logAmt" type="text" inputmode="decimal" placeholder="0" aria-label="${esc(t('sheet.log.amount'))}" autocomplete="off"><span>${esc(t('currency'))}</span></div>
 <div class="ex-fullw"><button type="button" id="logFull" class="ex-full" hidden></button></div>
 <div class="chips" id="logChips" role="group" aria-label="${esc(t('sheet.log.cat'))}"></div>
-<div class="row ex-logrow"><div class="ex-date">${dfield('logDate', t('sheet.log.date'))}</div><div class="ex-note"><input type="text" id="logNote" placeholder="${esc(t('sheet.log.notePh'))}" aria-label="${esc(t('sheet.log.note'))}" autocomplete="off"></div></div>
-<button class="btn ex-wide" type="submit">${esc(t('sheet.log.submit'))}<kbd class="ex-kbd" aria-hidden="true">Enter</kbd></button>
+<div class="row ex-logrow"><div class="ex-date">${dfield('logDate', t('sheet.log.date'))}</div><button type="button" id="logNoteBtn" class="ex-notebtn">${esc(t('sheet.log.addNote'))}</button></div>
+<div class="ex-note" id="logNoteW" hidden><input type="text" id="logNote" placeholder="${esc(t('sheet.log.notePh'))}" aria-label="${esc(t('sheet.log.note'))}" autocomplete="off"></div>
+<button class="btn ex-wide" type="submit"><span id="logSubmitTxt">${esc(t('sheet.log.submit'))}</span><kbd class="ex-kbd" aria-hidden="true">Enter</kbd></button>
 <p class="ex-keys" aria-hidden="true">${esc(t('sheet.log.keys'))}</p>`;
     planSheet.setAttribute('aria-label', t('sheet.plan.title'));
     planSheet.innerHTML = `
@@ -647,25 +649,50 @@ export function mountExpenses(el, ctx) {
     $('#msRange').textContent = t('ms.range', { month: monthShort(cur), from: dayMonth(b.from), to: dayMonth(b.to) });
   }
 
+  const LOG_TOP = 5; // categories shown before «+N أخرى»
+  const logMonth = () => { const d = $('#logDate').value; return DATE_RE.test(d) ? periodOf(d, start()) : cur; };
+
   function renderChips() {
-    const cats = liveCats(state);
+    const cats = catsByUse(state, todayLocal());
     if (!cats.some((c) => c.id === pick)) {
-      // Default: the category of the most recently logged spending, else «المصروف», else the first.
+      // Default: the category of the most recently logged spending, else «المصروف», else the most used.
       let last = null;
-      for (const x of state.tx) if (!x.deleted && (!last || x.updatedAt >= last.updatedAt)) last = x;
+      for (const x of state.tx) if (!x.deleted && !x.fixed && (!last || x.updatedAt >= last.updatedAt)) last = x;
       const def = (last && cats.find((c) => c.id === last.catId))
         || cats.find((c) => c.nameKey === 'cat.allowance') || cats[0];
       pick = def ? def.id : null;
     }
-    $('#logChips').innerHTML = cats.map((c) => `<button type="button" data-c="${esc(c.id)}" class="${c.id === pick ? 'on' : ''}" aria-pressed="${c.id === pick}">${esc(catLabel(c, t))}</button>`).join('');
+    // The most used first; the picked one stays in view even when it is not among them.
+    let top = cats.slice(0, LOG_TOP);
+    if (!logMore && !top.some((c) => c.id === pick)) {
+      const p = cats.find((c) => c.id === pick);
+      if (p) top = [...top.slice(0, LOG_TOP - 1), p];
+    }
+    let rest = cats.filter((c) => !top.includes(c));
+    if (rest.length === 1) { top = cats; rest = []; } // «+1 أخرى» saves nothing
+    const rows = new Map(projectedSummary(state, logMonth()).rows.map((r) => [r.catId, r]));
+    const chip = (c) => {
+      const r = rows.get(c.id);
+      const on = c.id === pick;
+      // With a budget: what is left of it (or how far over). Without one: only what was spent, in a
+      // neutral colour, since there was nothing to go over.
+      const budgeted = r && r.budget > 0;
+      const neg = budgeted && r.left < 0;
+      const sub = budgeted ? t(neg ? 'sheet.log.over' : 'sheet.log.left', { amount: money(Math.abs(r.left)) })
+        : r && r.spent > 0 ? t('sheet.log.spent', { amount: money(r.spent) }) : '';
+      const cls = ['ex-cc', on && 'on', neg && 'neg', c.color && `c-${c.color}`].filter(Boolean).join(' ');
+      return `<button type="button" data-c="${esc(c.id)}" class="${cls}" aria-pressed="${on}"><span class="cn">${c.color ? '<i aria-hidden="true"></i>' : ''}${esc(catLabel(c, t))}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
+    };
+    $('#logChips').innerHTML = top.map(chip).join('') + (logMore ? rest.map(chip).join('') : '')
+      + (rest.length ? `<button type="button" id="logMore" class="ex-cmore" aria-expanded="${logMore}">${esc(logMore ? t('sheet.log.less') : t('sheet.log.more', { n: rest.length }))}</button>` : '');
+    const p = cats.find((c) => c.id === pick);
+    $('#logSubmitTxt').textContent = p ? t('sheet.log.submitIn', { cat: catLabel(p, t) }) : t('sheet.log.submit');
     renderFull();
   }
 
   // What is left of the picked category's budget in the month of the chosen date.
   function fullLeft() {
-    const d = $('#logDate').value;
-    const m = DATE_RE.test(d) ? periodOf(d, start()) : cur;
-    const row = projectedSummary(state, m).rows.find((r) => r.catId === pick);
+    const row = projectedSummary(state, logMonth()).rows.find((r) => r.catId === pick);
     return row ? row.left : 0;
   }
 
@@ -935,6 +962,7 @@ export function mountExpenses(el, ctx) {
   // ---------- sheets ----------
   function openLog() {
     for (const id of ['#logAmt', '#logNote']) { $(id).value = ''; clearFieldError($(id)); }
+    $('#logNoteW').hidden = true; $('#logNoteBtn').hidden = false; logMore = false;
     $('#logDate').value = defDate();
     setDateText('logDate');
     renderChips();
@@ -1035,6 +1063,8 @@ export function mountExpenses(el, ctx) {
       s.addEventListener('change', (e) => { if (e.target.matches('.dfield input')) setDateText(e.target.id); });
     }
     logSheet.addEventListener('click', (e) => {
+      if (e.target.closest('#logMore')) { logMore = !logMore; renderChips(); return; }
+      if (e.target.closest('#logNoteBtn')) { $('#logNoteBtn').hidden = true; $('#logNoteW').hidden = false; $('#logNote').focus(); return; }
       const b = e.target.closest('[data-c]');
       if (!b) return;
       pick = b.dataset.c;
@@ -1045,7 +1075,7 @@ export function mountExpenses(el, ctx) {
       const left = fullLeft();
       if (left > 0) { $('#logAmt').value = formatAmount(left, 'en'); clearFieldError($('#logAmt')); $('#logAmt').focus(); }
     });
-    logSheet.addEventListener('change', (e) => { if (e.target.id === 'logDate') renderFull(); });
+    logSheet.addEventListener('change', (e) => { if (e.target.id === 'logDate') renderChips(); }); // the left amounts follow the date's month
     logSheet.addEventListener('submit', async (e) => {
       e.preventDefault();
       // Validate everything before touching the month, so a rejected entry leaves no month record.

@@ -2,6 +2,11 @@
 // current version. Keep descriptions simple and non-technical (the user reads them).
 export const RELEASES = [
   {
+    v: '1.9', date: '2026-12-01',
+    ar: ['نافذة «سجّل صرف» أبسط: البنود الأكثر استعمالاً أولاً، والباقي خلف «أخرى»', 'تحت كل بند كم باقي منه هذا الشهر، أو كم صرفت فيه إذا ما له ميزانية', 'الملاحظة تنفتح لما تحتاجها، وزر الحفظ يذكر البند المختار'],
+    en: ['A simpler “Log spending”: your most used categories first, the rest under “more”', 'Each category shows what is left of it this month, or what you spent if it has no budget', 'The note opens when you need it, and the save button names the chosen category'],
+  },
+  {
     v: '1.8', date: '2026-11-27',
     ar: ['عند البداية يسألك: متى ينزل راتبك؟ ويبدأ شهرك من يومه، ومنها «آخر يوم في الشهر»', 'حساب جديد: «ابدأ في 3 خطوات» مع اقتراح لتوزيع دخلك على البنود', 'في الميزانية: اقتراح من متوسط صرفك في آخر 3 أشهر، ولون لكل بند', 'عند إضافة قسط بدأ من قبل: يسألك كم دفعة دفعت', 'الجوال: زر + صار في وسط الشريط السفلي ومعه «التقارير»، وآخر 10 حركات مع «عرض الكل»'],
     en: ['On first run: when is your salary paid? Your month starts that day, including “Last day of the month”', 'A new account gets “Get started in 3 steps” with a suggested split of your income', 'Budget: suggestions from your last 3 months of spending, and a colour per category', 'Adding an installment that already started asks how many payments you made', 'Phone: + sits in the middle of the bottom bar with “Reports”; the latest 10 transactions with “Show all”'],

@@ -121,3 +121,18 @@ export function restoreRecord(list, id) {
   r.updatedAt = now();
   return r;
 }
+
+// Categories for the log sheet, most used first: how many hand-logged spendings each had in the last
+// `days` days up to `today` (fixed expenses log themselves, so they do not count). Ties keep the
+// user's own order, so a new account sees its categories as it made them.
+export function catsByUse(state, today, days = 60) {
+  const d = new Date(`${today}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - days);
+  const from = d.toISOString().slice(0, 10);
+  const uses = new Map();
+  for (const x of state.tx) {
+    if (x.deleted || x.fixed || !(x.date >= from && x.date <= today)) continue;
+    uses.set(x.catId, (uses.get(x.catId) || 0) + 1);
+  }
+  return liveCats(state).sort((a, b) => (uses.get(b.id) || 0) - (uses.get(a.id) || 0) || a.order - b.order);
+}

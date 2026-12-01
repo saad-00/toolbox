@@ -405,5 +405,12 @@
   "color.blue": "Blue",
   "color.violet": "Violet",
   "color.red": "Red",
-  "color.pink": "Pink"
+  "color.pink": "Pink",
+  "sheet.log.submitIn": "Log to “{cat}”",
+  "sheet.log.left": "{amount} left",
+  "sheet.log.over": "{amount} over",
+  "sheet.log.more": "+{n} more",
+  "sheet.log.less": "Less",
+  "sheet.log.addNote": "+ Note",
+  "sheet.log.spent": "{amount} spent"
 }

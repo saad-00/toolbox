@@ -103,7 +103,7 @@ test.describe('PC', () => {
     // go over a budget: the row says by how much, and the legend appears
     await page.locator('#exLog').click();
     await page.locator('#logAmt').fill('100');
-    await page.locator('#logSheet .chips button', { hasText: /^مصروف$/ }).click();
+    await page.locator('#logSheet .chips button:has(.cn:text-is("مصروف"))').click();
     await page.locator('#logSheet button[type=submit]').click();
     await expect(cat('مصروف')).toHaveClass(/\bover\b/);
     await expect(cat('مصروف')).toContainText('تجاوز بـ 100');

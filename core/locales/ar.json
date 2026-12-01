@@ -405,5 +405,12 @@
   "color.blue": "أزرق",
   "color.violet": "بنفسجي",
   "color.red": "أحمر",
-  "color.pink": "وردي"
+  "color.pink": "وردي",
+  "sheet.log.submitIn": "سجّل في «{cat}»",
+  "sheet.log.left": "باقي {amount}",
+  "sheet.log.over": "تجاوز {amount}",
+  "sheet.log.more": "⁦+{n}⁩ أخرى",
+  "sheet.log.less": "أقل",
+  "sheet.log.addNote": "+ ملاحظة",
+  "sheet.log.spent": "صرفت {amount}"
 }
