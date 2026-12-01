@@ -412,5 +412,8 @@
   "sheet.log.more": "⁦+{n}⁩ أخرى",
   "sheet.log.less": "أقل",
   "sheet.log.addNote": "+ ملاحظة",
-  "sheet.log.spent": "صرفت {amount}"
+  "sheet.log.spent": "صرفت {amount}",
+  "err.category-has-fixed": "لا يمكن حذف «{cat}» لأن عليه مصروفاً ثابتاً. احذف المصروف الثابت أولاً من «التقارير»",
+  "sum.dailyHeld": "بعد حجز {amount} لأقساط ومصاريف ثابتة باقية",
+  "sum.dailyAllHeld": "الباقي من دخلك محجوز لأقساط ومصاريف ثابتة باقية هذا الشهر."
 }

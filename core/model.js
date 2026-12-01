@@ -66,6 +66,8 @@ export function deleteCategory(state, catId) {
   const c = getCategory(state, catId);
   if (!c) throw new Error('category-not-found');
   if (state.tx.some((x) => x.catId === catId && !x.deleted)) throw new Error('category-has-tx');
+  // A fixed expense on it would stay listed without a name and never be logged again.
+  if ((state.fixed || []).some((f) => f.catId === catId && !f.deleted)) throw new Error('category-has-fixed');
   c.deleted = true;
   c.updatedAt = now();
 }

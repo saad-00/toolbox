@@ -4,7 +4,7 @@
 :root{color-scheme:dark;--ink:#fff;--sub:rgba(255,255,255,.72);--glass:rgba(255,255,255,.12);--glass2:rgba(255,255,255,.2);--edge:rgba(255,255,255,.28);--solid:rgba(255,255,255,.92);--solid-ink:#14161b;--ok:#8BF5C8;--bad:#FFB3B3;--warn:#FFD59E;--bg:#14161b;--b1:#556072;--b2:#7d8798;--b3:#2c3644;--shadow:rgba(0,0,0,.28)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-html{-webkit-tap-highlight-color:transparent;background:var(--bg)}
+html{-webkit-tap-highlight-color:transparent;overflow-x:clip;background:var(--bg)}
 body{margin:0;color:var(--ink);font:16px/1.6 "Alexandria",Tahoma,sans-serif;overflow-x:clip;min-height:100dvh;font-variant-numeric:tabular-nums;transition:color 300ms ease}
 body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-gradient(circle at 25% 25%,var(--b1),transparent 38%),radial-gradient(circle at 78% 62%,var(--b2),transparent 40%),radial-gradient(circle at 45% 95%,var(--b3),transparent 35%),var(--bg);animation:drift 26s ease-in-out infinite alternate;transition:background 600ms ease}
 @keyframes drift{to{transform:translate(4%,-3%) rotate(6deg) scale(1.05)}}
@@ -280,6 +280,7 @@ details .btn{margin-top:12px}
 }
 /* small PC / tablet: the board stacks into one column */
 @media(min-width:821px) and (max-width:1099px){
+ #exBuds .brow input[type=text]{width:110px} /* two budget columns: leave room for long names */
  .ex-board{grid-template-columns:minmax(0,1fr)}
  #exHero,#t-sum>.card:not(.hero),#t-tx,#t-ins,#t-bud{grid-column:auto}
 }
@@ -353,12 +354,14 @@ input[aria-invalid=true]{border-color:var(--bad)!important;box-shadow:inset 0 0 
 .rc-g{position:absolute;inset-inline:0;border-top:1px solid var(--glass2)}.rc-g.rc-0{border-top-color:var(--edge)}
 .rc-g span{position:absolute;inset-inline-end:calc(100% + 8px);top:-9px;font-size:11px;font-style:normal;color:var(--sub);white-space:nowrap}
 .rc-cols{position:absolute;inset:0;display:flex;align-items:flex-end;gap:2px}
-.rc-col{position:relative;flex:1 1 0;height:100%;display:flex;justify-content:center;align-items:flex-end;border-radius:8px;outline-offset:2px}
+.rc-col{flex:1 1 0;height:100%;border-radius:8px;outline-offset:2px}
+.rc-in{position:relative;height:100%;display:flex;justify-content:center;align-items:flex-end}
 .rc-bar{display:block;width:min(44px,60%);min-height:2px;border-radius:4px 4px 0 0;background:var(--solid)}
 .rc-bar.over{background:var(--bad)}.rc-bar.part{opacity:.55}
 .rc-inc{position:absolute;left:50%;width:min(64px,84%);transform:translateX(-50%);border-top:2px dashed var(--ink)}
 .rc-lbl{position:absolute;left:50%;transform:translateX(-50%);font-size:12px;font-weight:600;white-space:nowrap}.rc-lbl.over{color:var(--bad)}
-.rc-tip{display:none;position:absolute;top:0;left:50%;transform:translate(-50%,-110%);z-index:3;padding:6px 10px;border-radius:10px;background:var(--glass2);border:1px solid var(--edge);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);font-size:12px;white-space:nowrap;pointer-events:none}
+/* the tip is placed on the whole plot (.rc-cols), centred above it, and wraps: it never leaves the chart */
+.rc-tip{display:none;position:absolute;top:0;inset-inline:0;margin-inline:auto;transform:translateY(-110%);z-index:3;width:max-content;max-width:100%;box-sizing:border-box;text-align:center;padding:6px 10px;border-radius:10px;background:var(--glass2);border:1px solid var(--edge);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);font-size:12px;line-height:1.5;pointer-events:none}
 .rc-col:hover .rc-tip,.rc-col:focus-visible .rc-tip{display:block}
 .rc-col:hover .rc-bar{filter:brightness(1.12)}
 .rc-x{display:flex;margin-inline-start:56px;margin-top:8px;font-size:13px;color:var(--sub)}.rc-x span{flex:1 1 0;text-align:center}
@@ -494,12 +497,14 @@ select.ex-tfilter{width:auto;min-width:170px;margin:6px 0 4px}
 .b-sw{width:28px;height:28px;flex:none;padding:0;border:0;border-radius:9px;background:var(--cc);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 .b-sw.none{background:transparent;box-shadow:none;border:1.5px dashed var(--edge)}
 .b-sw[aria-pressed=true],.b-sw[aria-expanded=true]{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
-.b-avg{display:flex;align-items:center;gap:6px;flex:none;width:210px;font-size:13px;color:var(--sub)}
+.brow .b-avg{display:flex;align-items:center;gap:6px;flex:1 1 100%;order:5;padding-inline-start:38px;font-size:13px;color:var(--sub)}
 .b-colors{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 8px;padding:12px 14px;border-radius:16px;background:var(--glass)}
 .b-colors b{font-size:13px;margin-inline-end:6px}.b-colors .b-sw{width:40px;height:34px;border-radius:12px}
 .ex-budtotal{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin:14px 0 0;padding:12px 14px;border-radius:16px;background:var(--glass);font-size:14px}
 .ex-budtotal .ok{color:var(--ok)}.ex-budtotal .bad{color:var(--bad)}
-@media(max-width:820px){.b-avg{width:auto;flex-basis:100%;order:5}#t-bud .brow{flex-wrap:wrap}}
+/* the average sits on its own line under the name at every width (`.brow .b-avg`, so the generic `.brow span{flex:1}` cannot win) */
+#t-bud .brow{flex-wrap:wrap}
+@media(max-width:374px){#t-bud .brow input[type=text]{width:108px}} /* small phones (360): more room for the name */
 /* phone bar: + in the middle, «التقارير» in the bar (so the tabs are back to four) */
 .tabs button[data-tab=rep]{display:none}
 @media(max-width:820px){

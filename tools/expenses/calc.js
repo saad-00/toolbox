@@ -1,8 +1,9 @@
 // Monthly summary matching the Excel sheet. All values are integer halalas.
 // Pure: never mutates state (a missing month reads as income 0 / empty budget).
-import { liveCats } from '../../core/model.js';
-import { ensureMonth, txMonth } from '../../core/months.js';
+import { liveCats, getCategory } from '../../core/model.js';
+import { ensureMonth, txMonth, monthStartOf, periodProgress, dateInPeriod } from '../../core/months.js';
 import { dueIn } from './installments.js';
+import { liveFixed } from './fixed.js';
 
 // What a month will look like: a month with no record shows the auto-copy it would get on first
 // write, computed on a shallow copy so browsing never creates records.
@@ -44,4 +45,31 @@ export function monthSummary(state, month) {
     remainingActual: income - budgetTotal,
     rows, providers: [...byProvider.values()],
   };
+}
+
+// What this month still owes beyond what is logged: unpaid installments due in it, and active fixed
+// expenses whose day is still to come (applyFixed logs the rest on their day).
+export function heldBack(state, month, today) {
+  let held = 0;
+  for (const d of dueIn(state, month)) if (!d.paid) held += d.amount;
+  const s = monthStartOf(state);
+  for (const f of liveFixed(state)) {
+    const cat = getCategory(state, f.catId);
+    if (!f.active || !cat || cat.deleted || !(f.since <= month)) continue;
+    const date = dateInPeriod(month, f.day, s);
+    if (date <= today || state.tx.some((x) => x.fixed === f.id && x.date === date)) continue;
+    held += f.amount;
+  }
+  return held;
+}
+
+// «تقدر تصرفها يومياً»: what is left of the income after the spending so far and what is held back,
+// shared over the days left (today included), in whole riyals. null outside the month or without income.
+export function dailyAllowance(state, month, today) {
+  const prog = periodProgress(month, today, monthStartOf(state));
+  const sum = monthSummary(projectedState(state, month), month);
+  if (!prog || !(sum.income > 0)) return null;
+  const held = heldBack(state, month, today);
+  const free = sum.remainingNow - held;
+  return { rem: sum.remainingNow, held, free, left: prog.left, perDay: free > 0 ? Math.floor(free / prog.left / 100) * 100 : 0 };
 }

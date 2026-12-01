@@ -7,6 +7,7 @@ import { formatAmount } from './money.js';
 import { mountExpenses, projectedSummary, countKey } from '../tools/expenses/view.js';
 import { upcomingPayments } from '../tools/expenses/installments.js';
 import { applyFixed } from '../tools/expenses/fixed.js';
+import { dailyAllowance } from '../tools/expenses/calc.js';
 import { getCategory, catLabel } from './model.js';
 import { applyPalette } from './theme.js';
 import { onRoute } from './router.js';
@@ -168,10 +169,11 @@ function updateHomeSub() {
   const prog = periodProgress(month, today, s);
   const pct = sum.income > 0 ? Math.round((sum.spent / sum.income) * 100) : null;
   let line = '';
-  if (prog && sum.income > 0 && sum.remainingNow > 0) {
-    const left = prog.left === 1 ? t('days.last') : prog.left === 2 ? t('days.two') : t(prog.left <= 10 ? 'days.few' : 'days.many', { n: prog.left });
-    line = `${money(Math.floor(sum.remainingNow / prog.left / 100) * 100)} ${t('currency')} ${t('sum.daily')} · ${t('sum.dailyUntil', { date: dm(periodBounds(month, s).to), left })}`;
-  } else if (prog && sum.income > 0) line = t('sum.dailyNone');
+  const da = dailyAllowance(state, month, today);
+  if (da && da.free > 0) {
+    const left = da.left === 1 ? t('days.last') : da.left === 2 ? t('days.two') : t(da.left <= 10 ? 'days.few' : 'days.many', { n: da.left });
+    line = `${money(da.perDay)} ${t('currency')} ${t('sum.daily')} · ${t('sum.dailyUntil', { date: dm(periodBounds(month, s).to), left })}`;
+  } else if (da) line = da.rem > 0 ? t('sum.dailyAllHeld') : t('sum.dailyNone');
   const meter = pct === null ? '' : `<div class="ex-meter hs-meter"><div class="bar"><i class="${pct > 100 ? 'over' : ''}" style="width:${Math.min(100, Math.max(0, pct))}%"></i></div>`
     + `${prog ? `<span class="ex-now" style="inset-inline-start:${Math.round((prog.passed / prog.length) * 100)}%"></span>` : ''}</div>`;
   const ups = upcomingPayments(state, today, 2);
