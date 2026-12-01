@@ -369,6 +369,9 @@ function wire() {
     } else if (e.target.closest('#fab')) {
       if (location.hash.split('/')[0] !== '#expenses') location.hash = '#expenses';
       dispatchEvent(new CustomEvent('toolbox:log', { detail: { source: 'fab' } }));
+    } else if (e.target.closest('a[data-r="expenses"]')) {
+      // Both entries share #expenses, so on the reports this link would otherwise change nothing.
+      ensureExpenses()?.leaveReports();
     } else if (e.target.closest('[data-rep]')) {
       e.preventDefault();
       if (location.hash.split('/')[0] !== '#expenses') location.hash = '#expenses';
