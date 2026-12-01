@@ -14,7 +14,7 @@ import { addPlan, schedule, dueIn, setPaid, deletePlan, remaining, paymentAmount
 import { monthSummary, projectedState, dailyAllowance } from './calc.js';
 import { addFixed, setFixedActive, deleteFixed, liveFixed, applyFixed } from './fixed.js';
 import { history as monthHistory, historyStats, exportCsv, categoryAverages } from './reports.js';
-import { toast, openSheet, closeSheet, fieldError, clearFieldError } from '../../core/ui.js';
+import { toast, openSheet, closeSheet, fieldError, clearFieldError, typingDevice } from '../../core/ui.js';
 
 export { projectedState };
 
@@ -969,7 +969,7 @@ export function mountExpenses(el, ctx) {
     setDateText('logDate');
     renderChips();
     openSheet(logSheet);
-    $('#logAmt').focus();
+    if (typingDevice()) $('#logAmt').focus(); // on a phone: pick the category first, then tap the amount
   }
 
   function renderProvs() {
@@ -1176,6 +1176,8 @@ export function mountExpenses(el, ctx) {
     },
     render,
     showTab(k) { tab = k; render(); scrollTo(0, 0); },
+    // «المصاريف» in the menus: Reports has its own entry, so this one never lands on it.
+    leaveReports() { if (tab === 'rep') { tab = 'sum'; render(); scrollTo(0, 0); } },
     openLog,
     openPlan,
     // FAB: «أضف قسط» on the installments tab, «سجّل صرف» otherwise.

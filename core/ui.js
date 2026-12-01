@@ -57,6 +57,10 @@ function wire() {
   });
 }
 
+// A device with a mouse and (almost always) a physical keyboard. On a touch screen, focusing a text
+// field pops up the on-screen keyboard over the sheet, so sheets start without one there.
+export const typingDevice = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
+
 // el: a .sheet element already in the document. Only one sheet is open at a time.
 export function openSheet(el) {
   wire();
@@ -66,10 +70,12 @@ export function openSheet(el) {
   el.setAttribute('aria-modal', 'true');
   el.classList.add('on');
   document.getElementById('sheetBg')?.classList.add('on');
-  // Focus moves into the dialog at once (a view may move it on to its main field afterwards).
+  // Focus moves into the dialog at once (a view may move it on to its main field afterwards): its
+  // first text field with a keyboard; on a touch screen the dialog itself, so no keyboard pops up.
   if (!el.contains(document.activeElement)) {
     const f = focusables(el);
-    (f.find((x) => x.matches('input,textarea')) || f[0])?.focus({ preventScroll: true });
+    if (typingDevice()) (f.find((x) => x.matches('input,textarea')) || f[0])?.focus({ preventScroll: true });
+    else { if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); }
   }
 }
 
