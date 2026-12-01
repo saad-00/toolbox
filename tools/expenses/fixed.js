@@ -61,7 +61,9 @@ export function applyFixed(state, today) {
       const date = dateInPeriod(m, f.day, s);
       if (date > today) break;
       const id = `fx-${f.id}-${m}`;
-      if (state.tx.some((x) => x.id === id)) continue;
+      // Also by date: after a change of the month's start day the same occurrence has another period
+      // key, and it must not be logged twice (nor come back after the user deleted it).
+      if (state.tx.some((x) => x.id === id || (x.fixed === f.id && x.date === date))) continue;
       ensureMonth(state, m);
       state.tx.push({ id, month: m, catId: f.catId, amount: f.amount, date, note: f.note || '', fixed: f.id, deleted: false, updatedAt: now() });
       added++;

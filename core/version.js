@@ -2,6 +2,11 @@
 // current version. Keep descriptions simple and non-technical (the user reads them).
 export const RELEASES = [
   {
+    v: '1.10', date: '2026-12-01',
+    ar: ['الجوال: صفوف الميزانية صارت مرتبة، والاسم ما يتقطّع، والمتوسط تحته في سطر لحاله', 'الجوال: نافذة أرقام التقرير تبقى داخل الشاشة، والصفحة ما تنزاح للجنب', '«تقدر تصرفها يومياً» صار يحجز الأقساط والمصاريف الثابتة الباقية في الشهر', 'المصروف الثابت ما يتسجّل مرتين إذا غيّرت يوم بداية الشهر', 'ما تقدر تحذف بنداً عليه مصروف ثابت، حتى ما يضيع المصروف'],
+    en: ['Phone: budget rows are tidy, names no longer break, and the average sits on its own line', 'Phone: the report figures stay on screen and the page no longer slides sideways', '“You can spend per day” now holds back installments and fixed expenses still due this month', 'A fixed expense is not logged twice when you change the day your month starts', 'A category with a fixed expense cannot be deleted, so the fixed expense is not lost'],
+  },
+  {
     v: '1.9', date: '2026-12-01',
     ar: ['نافذة «سجّل صرف» أبسط: البنود الأكثر استعمالاً أولاً، والباقي خلف «أخرى»', 'تحت كل بند كم باقي منه هذا الشهر، أو كم صرفت فيه إذا ما له ميزانية', 'الملاحظة تنفتح لما تحتاجها، وزر الحفظ يذكر البند المختار'],
     en: ['A simpler “Log spending”: your most used categories first, the rest under “more”', 'Each category shows what is left of it this month, or what you spent if it has no budget', 'The note opens when you need it, and the save button names the chosen category'],

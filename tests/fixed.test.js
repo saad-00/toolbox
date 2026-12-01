@@ -64,7 +64,8 @@ test('deleted items and deleted categories log nothing; bad input is refused', (
   assert.equal(applyFixed(s, '2026-12-31'), 0);
   const other = addCategory(s, 'نت');
   addFixed(s, { catId: other, amount: 100, day: 5 }, '2026-11-01');
-  deleteCategory(s, other);
+  assert.throws(() => deleteCategory(s, other), /category-has-fixed/); // the app refuses this delete…
+  s.cats.find((c) => c.id === other).deleted = true; // …but a category deleted elsewhere still logs nothing
   assert.equal(applyFixed(s, '2026-12-31'), 0);
   assert.throws(() => addFixed(s, { catId: rent, amount: 0, day: 5 }, '2026-11-01'), /invalid-amount/);
   assert.throws(() => addFixed(s, { catId: rent, amount: 10, day: 29 }, '2026-11-01'), /invalid-day/);

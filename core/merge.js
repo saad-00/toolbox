@@ -56,7 +56,8 @@ export function mergeStates(a, b, { orPaid: useOr = true, tieB = false, keepOrde
   const tx = mergeList(a.tx, b.tx, null, lo);
   // A category deleted on one device while another spent in it: undelete it (updatedAt stays the
   // max) so that spending never vanishes from the summary.
-  const used = new Set(tx.filter((x) => !x.deleted).map((x) => x.catId));
+  const fixed = a.fixed || b.fixed ? mergeList(a.fixed, b.fixed, null, lo) : null;
+  const used = new Set([...tx, ...(fixed || [])].filter((x) => !x.deleted).map((x) => x.catId)); // spending or a fixed expense
   for (const c of cats) if (c.deleted && used.has(c.id)) c.deleted = false;
   const out = {
     v: Math.max(a.v || 0, b.v || 0),
@@ -67,7 +68,7 @@ export function mergeStates(a, b, { orPaid: useOr = true, tieB = false, keepOrde
   };
   // Fixed monthly expenses: records like the others. Shared preferences (month start day): one
   // record, newest wins. Both are left out when neither side has them, so older states stay as they were.
-  if (a.fixed || b.fixed) out.fixed = mergeList(a.fixed, b.fixed, null, lo);
+  if (fixed) out.fixed = fixed;
   if (a.prefs || b.prefs) out.prefs = copy(a.prefs && b.prefs ? pick(a.prefs, b.prefs, tieB) : (a.prefs || b.prefs));
   // Top-level keys this version does not know (added by a newer app) are carried through, not
   // dropped: the side with the greater v wins; equal v -> b on a same-device save, else the

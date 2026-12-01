@@ -412,5 +412,8 @@
   "sheet.log.more": "+{n} more",
   "sheet.log.less": "Less",
   "sheet.log.addNote": "+ Note",
-  "sheet.log.spent": "{amount} spent"
+  "sheet.log.spent": "{amount} spent",
+  "err.category-has-fixed": "Can’t delete “{cat}” because a fixed expense uses it. Delete that fixed expense in “Reports” first",
+  "sum.dailyHeld": "after holding {amount} for installments and fixed expenses still due",
+  "sum.dailyAllHeld": "What is left of your income is held for installments and fixed expenses still due this month."
 }

@@ -11,7 +11,7 @@ import {
   monthStartOf, setMonthStart, txMonth, daysBetween, startOk,
 } from '../../core/months.js';
 import { addPlan, schedule, dueIn, setPaid, deletePlan, remaining, paymentAmount, nextPayment, overduePayments, markPaidBefore } from './installments.js';
-import { monthSummary, projectedState } from './calc.js';
+import { monthSummary, projectedState, dailyAllowance } from './calc.js';
 import { addFixed, setFixedActive, deleteFixed, liveFixed, applyFixed } from './fixed.js';
 import { history as monthHistory, historyStats, exportCsv, categoryAverages } from './reports.js';
 import { toast, openSheet, closeSheet, fieldError, clearFieldError } from '../../core/ui.js';
@@ -339,19 +339,20 @@ export function mountExpenses(el, ctx) {
     const pace = $('#exPace');
     const daily = $('#exDaily');
     const prog = periodProgress(cur, todayLocal(), start());
-    daily.hidden = !(sum.income > 0 && prog);
+    const da = dailyAllowance(state, cur, todayLocal());
+    daily.hidden = !da;
     $('#exHero').classList.toggle('neg', sum.remainingNow < 0);
-    if (!daily.hidden) {
-      const rem = sum.remainingNow;
-      daily.classList.toggle('bad', rem <= 0);
-      if (rem > 0) {
-        $('#exDailyAmt').textContent = `${money(Math.floor(rem / prog.left / 100) * 100)} ${t('currency')}`;
+    if (da) {
+      daily.classList.toggle('bad', da.free <= 0);
+      const heldTxt = da.held > 0 ? t('sum.dailyHeld', { amount: money(da.held) }) : '';
+      if (da.free > 0) {
+        $('#exDailyAmt').textContent = `${money(da.perDay)} ${t('currency')}`;
         $('#exDailyLbl').textContent = t('sum.daily');
-        $('#exDailySub').textContent = t('sum.dailyUntil', { date: dayMonth(periodBounds(cur, start()).to), left: daysText(prog.left) });
+        $('#exDailySub').textContent = t('sum.dailyUntil', { date: dayMonth(periodBounds(cur, start()).to), left: daysText(da.left) }) + (heldTxt ? ` · ${heldTxt}` : '');
       } else {
         $('#exDailyAmt').textContent = '';
-        $('#exDailyLbl').textContent = rem < 0 ? t('sum.overIncome', { amount: money(-rem) }) : t('sum.dailyNone');
-        $('#exDailySub').textContent = '';
+        $('#exDailyLbl').textContent = da.rem < 0 ? t('sum.overIncome', { amount: money(-da.rem) }) : da.rem > 0 ? t('sum.dailyAllHeld') : t('sum.dailyNone');
+        $('#exDailySub').textContent = da.rem > 0 ? heldTxt : '';
       }
     }
     w.hidden = pace.hidden = !(sum.income > 0);
@@ -624,9 +625,10 @@ export function mountExpenses(el, ctx) {
           const over = r.income > 0 && r.spent > r.income;
           const lbl = over ? t('rep.overBy', { amount: money(r.spent - r.income) }) : r.partial ? t('rep.soFar', { amount: money(r.spent) }) : '';
           const tip = `${monthName(r.month, lang)} · ${t('rep.spent')} ${money(r.spent)} · ${t('rep.income')} ${money(r.income)}`;
-          return `<div class="rc-col" tabindex="0"><span class="rc-tip">${esc(tip)}</span>${lbl ? `<span class="rc-lbl ${over ? 'over' : ''}" style="bottom:calc(${pct(Math.max(r.spent, r.income))} + 6px)">${esc(lbl)}</span>` : ''}`
+          // .rc-in holds the column's own pieces; the tip sits outside it so it is placed on the whole plot.
+          return `<div class="rc-col" tabindex="0"><span class="rc-tip">${esc(tip)}</span><div class="rc-in">${lbl ? `<span class="rc-lbl ${over ? 'over' : ''}" style="bottom:calc(${pct(Math.max(r.spent, r.income))} + 6px)">${esc(lbl)}</span>` : ''}`
             + `<i class="rc-bar ${over ? 'over' : ''} ${r.partial ? 'part' : ''}" style="height:${pct(r.spent)}"></i>`
-            + `${r.income ? `<i class="rc-inc" style="bottom:${pct(r.income)}"></i>` : ''}</div>`;
+            + `${r.income ? `<i class="rc-inc" style="bottom:${pct(r.income)}"></i>` : ''}</div></div>`;
         }).join('')
         + `</div></div><div class="rc-x" aria-hidden="true">${rows.map((r) => `<span>${esc(name(r.month))}</span>`).join('')}</div></div>`;
     }
