@@ -35,7 +35,7 @@ async function log(page, amount) {
   const sheet = page.locator('#logSheet');
   await expect(sheet).toHaveClass(/\bon\b/);
   await page.locator('#logAmt').fill(amount);
-  await sheet.locator('.chips button', { hasText: /^مصروف$/ }).click();
+  await sheet.locator('.chips button:has(.cn:text-is("مصروف"))').click();
   await sheet.locator('button[type=submit]').click();
   await expect(sheet).not.toHaveClass(/\bon\b/);
 }

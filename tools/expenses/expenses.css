@@ -25,3 +25,17 @@
 .ex-fullw{display:flex;justify-content:center;margin:-10px 0 14px}
 .ex-full{font:inherit;font-size:13px;font-weight:600;padding:6px 14px;border-radius:999px;border:1px solid var(--edge);background:var(--glass2);color:var(--ink);cursor:pointer;transition:transform .12s}
 .ex-full:active{transform:scale(.97)}
+
+/* Log sheet: the most used categories first, each with what is left of it this month. */
+#logChips .ex-cc{display:inline-flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;border-radius:16px;padding:6px 13px;line-height:1.3;text-align:start;max-width:100%}
+#logChips .cn{display:inline-flex;align-items:center;gap:6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#logChips .cn i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--cc)}
+#logChips small{font-size:11.5px;font-weight:500;color:var(--sub)}
+#logChips .on small{color:color-mix(in srgb,var(--solid-ink) 65%,transparent)}
+#logChips .neg small{color:var(--bad)}
+#logChips .on.neg small{color:#b3261e}
+#logChips .ex-cmore{border-style:dashed}
+.ex-logrow{align-items:stretch}
+.ex-notebtn{flex:none;font:inherit;font-size:14px;padding:0 16px;border-radius:14px;border:1px dashed var(--edge);background:none;color:var(--ink);cursor:pointer}
+#logNoteW{margin:-4px 0 14px}
+#logNoteW input{width:100%}

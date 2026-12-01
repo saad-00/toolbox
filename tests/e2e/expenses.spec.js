@@ -50,7 +50,7 @@ test.describe('Arabic', () => {
     await expect(sheet.locator('h2')).toHaveText('سجّل صرف');
     await expect(page.locator('#logAmt')).toHaveAttribute('inputmode', 'decimal');
     await page.locator('#logAmt').fill('٥٠');
-    await sheet.locator('.chips button', { hasText: /^مصروف$/ }).click();
+    await sheet.locator('.chips button:has(.cn:text-is("مصروف"))').click();
     await sheet.locator('button[type=submit]').click();
     await expect(sheet).not.toHaveClass(/\bon\b/);
     await expect(page.locator('#exLeft')).toContainText('1,680.25');
@@ -82,21 +82,21 @@ test.describe('Arabic', () => {
     const sheet = page.locator('#logSheet');
     const full = page.locator('#logFull');
     // «قرض»: budget 200, nothing spent in Nov → full amount 200
-    await sheet.locator('.chips button', { hasText: /^قرض$/ }).click();
+    await sheet.locator('.chips button:has(.cn:text-is("قرض"))').click();
     await expect(full).toBeVisible();
     await expect(full).toContainText('200');
     await full.click();
     await expect(page.locator('#logAmt')).toHaveValue('200');
     // «نت الجوال»: budget 171.75, already spent 171.75 → nothing left, button hidden
-    await sheet.locator('.chips button', { hasText: /^نت الجوال$/ }).click();
+    await sheet.locator('.chips button:has(.cn:text-is("نت الجوال"))').click();
     await expect(full).toBeHidden();
     // partially spent: log 50 of «قرض», reopen → remaining 150
-    await sheet.locator('.chips button', { hasText: /^قرض$/ }).click();
+    await sheet.locator('.chips button:has(.cn:text-is("قرض"))').click();
     await page.locator('#logAmt').fill('50');
     await sheet.locator('button[type=submit]').click();
     await expect(sheet).not.toHaveClass(/\bon\b/);
     await page.locator('#fab').click();
-    await sheet.locator('.chips button', { hasText: /^قرض$/ }).click();
+    await sheet.locator('.chips button:has(.cn:text-is("قرض"))').click();
     await expect(full).toContainText('150');
     await full.click();
     await expect(page.locator('#logAmt')).toHaveValue('150');
@@ -144,7 +144,7 @@ test.describe('Arabic', () => {
     // first write to December creates it from November
     await page.locator('#fab').click();
     await page.locator('#logAmt').fill('20');
-    await page.locator('#logSheet .chips button', { hasText: /^قرض$/ }).click();
+    await page.locator('#logSheet .chips button:has(.cn:text-is("قرض"))').click();
     await expect(page.locator('#logDate')).toHaveValue('2026-12-15');
     await page.locator('#logSheet button[type=submit]').click();
     await expect(page.locator('#toast')).toHaveText('سُجّل 20 ر.س · قرض');
@@ -397,7 +397,7 @@ test.describe('PC board («لوحة واحدة»)', () => {
     await page.locator('#exLog').click();
     await expect(page.locator('#logSheet')).toHaveClass(/\bon\b/);
     await page.locator('#logAmt').fill('25');
-    await page.locator('#logSheet .chips button', { hasText: /^مصروف$/ }).click();
+    await page.locator('#logSheet .chips button:has(.cn:text-is("مصروف"))').click();
     await page.locator('#logSheet button[type=submit]').click();
     await expect(page.locator('#exTxs .tx')).toHaveCount(8);
     await page.locator('#exTxs [data-del]').first().click();
@@ -484,7 +484,7 @@ test.describe('English', () => {
     await expect(page.locator('#exLeft')).toContainText('1,730.25');
     await page.locator('#fab').click();
     await expect(page.locator('#logSheet h2')).toHaveText('Log spending');
-    await expect(page.locator('#logSheet button[type=submit]')).toHaveAccessibleName('Log');
+    await expect(page.locator('#logSheet button[type=submit]')).toHaveAccessibleName(/^Log to “.+”$/);
     await page.keyboard.press('Escape');
     const on = page.locator('.mscroll button.on');
     await swipe(page, -120); // LTR: finger moves left → next month
